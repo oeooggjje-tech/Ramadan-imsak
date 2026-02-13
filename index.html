@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>رفيق رمضان الملكي</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #fbbf24; /* ذهبي */
+            --primary-dark: #b45309;
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #10b981; /* أخضر */
+            --danger: #ef4444;
+            --shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0; padding: 0;
+            padding-bottom: 90px; /* للنافبار */
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* --- الهيدر المتحرك --- */
+        .royal-header {
+            background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+            padding: 30px 20px 50px;
+            border-bottom-left-radius: 40px;
+            border-bottom-right-radius: 40px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+            border-bottom: 2px solid rgba(251, 191, 36, 0.2);
+        }
+
+        .header-pattern {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23fbbf24' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5; pointer-events: none;
+        }
+
+        /* --- دائرة العد التنازلي --- */
+        .timer-wrapper {
+            position: relative;
+            width: 220px; height: 220px;
+            margin: 0 auto;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 50%;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 40px rgba(251, 191, 36, 0.1);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        .time-display { font-size: 2.8em; font-weight: 800; color: var(--primary); line-height: 1; text-shadow: 0 0 20px rgba(251, 191, 36, 0.3); }
+        .next-label { font-size: 0.9em; color: var(--text-muted); margin-top: 5px; }
+        .date-chip { 
+            background: rgba(255,255,255,0.1); padding: 5px 15px; 
+            border-radius: 20px; font-size: 0.8em; margin-top: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* --- الكروت --- */
+        .section-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 20px 10px; color: var(--primary); font-weight: bold; font-size: 1.1em;
+        }
+
+        .card-container { padding: 0 15px; }
+        
+        .prayer-item {
+            background: var(--surface);
+            margin-bottom: 10px;
+            padding: 15px 20px;
+            border-radius: 16px;
+            display: flex; justify-content: space-between; align-items: center;
+            border: 1px solid rgba(255,255,255,0.03);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .prayer-item.active {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(30, 41, 59, 0.8));
+            border-right: 4px solid var(--primary);
+            transform: scale(1.02);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .p-icon { width: 35px; height: 35px; background: rgba(255,255,255,0.05); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); margin-left: 10px; }
+        .p-info { display: flex; align-items: center; }
+        .p-time { font-size: 1.2em; font-weight: 800; color: var(--text); }
+        .p-ampm { font-size: 0.7em; color: var(--text-muted); margin-right: 5px; }
+
+        /* --- الجدول الشهري --- */
+        .month-table-wrapper { overflow-x: auto; padding-bottom: 10px; }
+        .month-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; min-width: 500px; }
+        .month-table th { color: var(--primary); font-size: 0.9em; padding: 10px; text-align: center; }
+        .month-table td { background: var(--surface); padding: 12px; text-align: center; font-weight: 500; border-top: 1px solid rgba(255,255,255,0.02); border-bottom: 1px solid rgba(255,255,255,0.02); }
+        .month-table td:first-child { border-radius: 0 10px 10px 0; border-right: 3px solid var(--primary); }
+        .month-table td:last-child { border-radius: 10px 0 0 10px; }
+        .today-row td { background: rgba(16, 185, 129, 0.15) !important; color: var(--accent); }
+
+        /* --- الأسماء والأدعية --- */
+        .grid-names { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 10px; padding: 10px; }
+        .name-box { 
+            background: var(--surface); padding: 15px 5px; text-align: center; 
+            border-radius: 12px; color: var(--primary); font-weight: bold; font-size: 0.9em;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); border: 1px solid rgba(255,255,255,0.02);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .dua-card {
+            background: linear-gradient(145deg, #1e293b, #172033);
+            border-radius: 20px; padding: 25px; margin: 15px 0;
+            text-align: center; border: 1px solid rgba(255,255,255,0.05);
+            position: relative; overflow: hidden;
+        }
+        .dua-card::before { content: '"'; font-size: 5em; position: absolute; top: -10px; right: 10px; color: rgba(255,255,255,0.05); font-family: serif; }
+        .dua-text { font-size: 1.1em; line-height: 1.8; color: #e2e8f0; }
+        .dua-label { 
+            display: inline-block; background: rgba(16, 185, 129, 0.2); 
+            color: var(--accent); padding: 5px 15px; border-radius: 20px; 
+            font-size: 0.8em; margin-bottom: 15px; font-weight: bold; 
+        }
+
+        /* --- النافبار --- */
+        .glass-nav {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 400px;
+            background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(12px);
+            border-radius: 25px; padding: 10px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 999;
+        }
+
+        .nav-btn {
+            background: none; border: none; color: var(--text-muted);
+            font-size: 1.4em; padding: 10px; position: relative;
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .nav-btn.active { color: var(--primary); transform: translateY(-5px); }
+        .nav-btn.active::after {
+            content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 5px; height: 5px; background: var(--primary); border-radius: 50%;
+        }
+
+        /* --- تأثيرات الانتقال --- */
+        .view-section { display: none; opacity: 0; transform: translateY(10px); transition: opacity 0.3s, transform 0.3s; }
+        .view-section.active { display: block; opacity: 1; transform: translateY(0); }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div class="header-pattern"></div>
+    
+    <header class="royal-header">
+        <div class="timer-wrapper">
+            <svg class="progress-ring" width="220" height="220">
+                <circle class="progress-ring__circle" stroke="#fbbf24" stroke-width="4" fill="transparent" r="105" cx="110" cy="110"/>
+            </svg>
+            <div style="position: absolute; text-align: center;">
+                <div class="next-label" id="timerLabel">باقي للإفطار</div>
+                <div class="time-display" id="mainCountdown">00:00:00</div>
+                <div class="date-chip" id="topDateStr">1 رمضان | الموصل</div>
+            </div>
+        </div>
+    </header>
+
+    <section id="view-home" class="view-section active">
+        <div class="section-header">
+            <span><i class="fas fa-mosque"></i> مواقيت الصلاة</span>
+            <span style="font-size: 0.8em; color: var(--accent)" id="currentStatus">حان الآن</span>
+        </div>
+        
+        <div class="card-container" id="todayPrayersContainer">
+            </div>
+    </section>
+
+    <section id="view-month" class="view-section">
+        <div class="section-header">
+            <span><i class="fas fa-calendar-alt"></i> إمساكية شهر رمضان 2026</span>
+        </div>
+        
+        <div class="card-container">
+            <div class="month-table-wrapper">
+                <table class="month-table">
+                    <thead>
+                        <tr>
+                            <th>رمضان</th>
+                            <th>التاريخ</th>
+                            <th>الفجر</th>
+                            <th>الظهر</th>
+                            <th>المغرب</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fullMonthTableBody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="view-names" class="view-section">
+        <div class="section-header">
+            <span><i class="fas fa-star"></i> أسماء الله الحسنى</span>
+        </div>
+        <div class="card-container">
+            <div class="grid-names" id="namesGridContainer">
+                </div>
+        </div>
+    </section>
+
+    <section id="view-duas" class="view-section">
+        <div class="section-header">
+            <span><i class="fas fa-hands-praying"></i> أدعية من الكتاب والسنة</span>
+        </div>
+        <div class="card-container" id="duasContentContainer">
+            </div>
+    </section>
+
+    <nav class="glass-nav">
+        <button class="nav-btn active" onclick="changeView('view-home', this)">
+            <i class="fas fa-home"></i>
+        </button>
+        <button class="nav-btn" onclick="changeView('view-month', this)">
+            <i class="fas fa-list-ol"></i>
+        </button>
+        <button class="nav-btn" onclick="changeView('view-names', this)">
+            <i class="fas fa-moon"></i>
+        </button>
+        <button class="nav-btn" onclick="changeView('view-duas', this)">
+            <i class="fas fa-book-quran"></i>
+        </button>
+    </nav>
+<script>
+    /* --- الجزء الثالث: قاعدة البيانات (Database) --- */
+
+    // 1. إمساكية رمضان 2026 - الموصل (كاملة 30 يوم)
+    const imsakiyaData = [
+        { d: 1, date: "18-02", day: "الأربعاء", f: "05:23", s: "06:52", z: "12:21", a: "15:26", m: "17:51", i: "19:21" },
+        { d: 2, date: "19-02", day: "الخميس", f: "05:22", s: "06:51", z: "12:21", a: "15:26", m: "17:52", i: "19:22" },
+        { d: 3, date: "20-02", day: "الجمعة", f: "05:21", s: "06:50", z: "12:21", a: "15:27", m: "17:53", i: "19:23" },
+        { d: 4, date: "21-02", day: "السبت", f: "05:20", s: "06:49", z: "12:21", a: "15:28", m: "17:54", i: "19:24" },
+        { d: 5, date: "22-02", day: "الأحد", f: "05:19", s: "06:47", z: "12:21", a: "15:28", m: "17:55", i: "19:25" },
+        { d: 6, date: "23-02", day: "الاثنين", f: "05:18", s: "06:46", z: "12:21", a: "15:29", m: "17:56", i: "19:26" },
+        { d: 7, date: "24-02", day: "الثلاثاء", f: "05:17", s: "06:45", z: "12:21", a: "15:30", m: "17:57", i: "19:27" },
+        { d: 8, date: "25-02", day: "الأربعاء", f: "05:15", s: "06:44", z: "12:21", a: "15:30", m: "17:58", i: "19:28" },
+        { d: 9, date: "26-02", day: "الخميس", f: "05:14", s: "06:42", z: "12:20", a: "15:31", m: "17:59", i: "19:29" },
+        { d: 10, date: "27-02", day: "الجمعة", f: "05:13", s: "06:41", z: "12:20", a: "15:32", m: "18:00", i: "19:30" },
+        { d: 11, date: "28-02", day: "السبت", f: "05:12", s: "06:40", z: "12:20", a: "15:32", m: "18:01", i: "19:31" },
+        { d: 12, date: "01-03", day: "الأحد", f: "05:10", s: "06:38", z: "12:20", a: "15:33", m: "18:02", i: "19:32" },
+        { d: 13, date: "02-03", day: "الاثنين", f: "05:09", s: "06:37", z: "12:20", a: "15:33", m: "18:03", i: "19:33" },
+        { d: 14, date: "03-03", day: "الثلاثاء", f: "05:08", s: "06:36", z: "12:19", a: "15:34", m: "18:04", i: "19:34" },
+        { d: 15, date: "04-03", day: "الأربعاء", f: "05:06", s: "06:34", z: "12:19", a: "15:35", m: "18:05", i: "19:35" },
+        { d: 16, date: "05-03", day: "الخميس", f: "05:05", s: "06:33", z: "12:19", a: "15:35", m: "18:06", i: "19:36" },
+        { d: 17, date: "06-03", day: "الجمعة", f: "05:04", s: "06:32", z: "12:19", a: "15:36", m: "18:07", i: "19:37" },
+        { d: 18, date: "07-03", day: "السبت", f: "05:02", s: "06:30", z: "12:19", a: "15:36", m: "18:08", i: "19:38" },
+        { d: 19, date: "08-03", day: "الأحد", f: "05:01", s: "06:29", z: "12:18", a: "15:37", m: "18:08", i: "19:38" },
+        { d: 20, date: "09-03", day: "الاثنين", f: "04:59", s: "06:27", z: "12:18", a: "15:37", m: "18:09", i: "19:39" },
+        { d: 21, date: "10-03", day: "الثلاثاء", f: "04:58", s: "06:26", z: "12:18", a: "15:38", m: "18:10", i: "19:40" },
+        { d: 22, date: "11-03", day: "الأربعاء", f: "04:57", s: "06:25", z: "12:18", a: "15:38", m: "18:11", i: "19:41" },
+        { d: 23, date: "12-03", day: "الخميس", f: "04:55", s: "06:23", z: "12:17", a: "15:38", m: "18:12", i: "19:42" },
+        { d: 24, date: "13-03", day: "الجمعة", f: "04:54", s: "06:22", z: "12:17", a: "15:39", m: "18:13", i: "19:43" },
+        { d: 25, date: "14-03", day: "السبت", f: "04:52", s: "06:20", z: "12:17", a: "15:39", m: "18:14", i: "19:44" },
+        { d: 26, date: "15-03", day: "الأحد", f: "04:51", s: "06:19", z: "12:16", a: "15:40", m: "18:15", i: "19:45" },
+        { d: 27, date: "16-03", day: "الاثنين", f: "04:49", s: "06:17", z: "12:16", a: "15:40", m: "18:16", i: "19:46" },
+        { d: 28, date: "17-03", day: "الثلاثاء", f: "04:48", s: "06:16", z: "12:16", a: "15:41", m: "18:16", i: "19:46" },
+        { d: 29, date: "18-03", day: "الأربعاء", f: "04:46", s: "06:14", z: "12:16", a: "15:41", m: "18:17", i: "19:47" },
+        { d: 30, date: "19-03", day: "الخميس", f: "04:45", s: "06:13", z: "12:15", a: "15:41", m: "18:18", i: "19:48" }
+    ];
+
+    // 2. أسماء الله الحسنى (99 كاملة)
+    const names99 = [
+        "الله", "الرحمن", "الرحيم", "الملك", "القدوس", "السلام", "المؤمن", "المهيمن", "العزيز", "الجبار",
+        "المتكبر", "الخالق", "البارئ", "المصور", "الغفار", "القهار", "الوهاب", "الرزاق", "الفتاح", "العليم",
+        "القابض", "الباسط", "الخافض", "الرافع", "المعز", "المذل", "السميع", "البصير", "الحكم", "العدل",
+        "اللطيف", "الخبير", "الحليم", "العظيم", "الغفور", "الشكور", "العلي", "الكبير", "الحفيظ", "المقيت",
+        "الحسيب", "الجليل", "الكريم", "الرقيب", "المجيب", "الواسع", "الحكيم", "الودود", "المجيد", "الباعث",
+        "الشهيد", "الحق", "الوكيل", "القوي", "المتين", "الولي", "الحميد", "المحصي", "المبدئ", "المعيد",
+        "المحيي", "المميت", "الحي", "القيوم", "الواجد", "الماجد", "الواحد", "الأحد", "الصمد", "القادر",
+        "المقتدر", "المقدم", "المؤخر", "الأول", "الآخر", "الظاهر", "الباطن", "الوالي", "المتعالي", "البر",
+        "التواب", "المنتقم", "العفو", "الرؤوف", "مالك الملك", "ذو الجلال والإكرام", "المقسط", "الجامع", "الغني", "المغني",
+        "المانع", "الضار", "النافع", "النور", "الهادي", "البديع", "الباقي", "الوارث", "الرشيد", "الصبور"
+    ];
+
+    // 3. الأدعية الصحيحة (بدون نية التلفظ)
+    const duasList = [
+        { title: "عند رؤية الهلال", text: "اللَّهُمَّ أَهِلَّهُ عَلَيْنَا بِالْيُمْنِ وَالإِيمَانِ وَالسَّلامَةِ وَالإِسْلامِ، رَبِّي وَرَبُّكَ اللَّهُ." },
+        { title: "عند الإفطار", text: "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللَّهُ." },
+        { title: "في ليلة القدر", text: "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي." },
+        { title: "عند الغضب للصائم", text: "إِنِّي صَائِمٌ، إِنِّي صَائِمٌ." },
+        { title: "دعاء الصائم لا يُرد", text: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ." }
+    ];
+</script>
+<script>
+    /* --- الجزء الرابع: المحرك والمنطق (JavaScript) --- */
+
+    // تهيئة التطبيق عند التحميل
+    document.addEventListener('DOMContentLoaded', () => {
+        initApp();
+        
+        // تفعيل ميزات تيليجرام
+        if (window.Telegram && Telegram.WebApp) {
+            Telegram.WebApp.expand();
+            Telegram.WebApp.enableClosingConfirmation();
+        }
+    });
+
+    let currentDayData = null; // لتخزين بيانات اليوم المعروض
+
+    function initApp() {
+        determineCurrentDay();
+        renderTodayView();
+        renderMonthView();
+        renderNamesView();
+        renderDuasView();
+        
+        // تحديث العداد كل ثانية
+        setInterval(updateCountdown, 1000);
+        updateCountdown(); // تحديث فوري
+    }
+
+    // 1. تحديد اليوم المعروض
+    function determineCurrentDay() {
+        const today = new Date();
+        // صيغة التاريخ DD-MM لمقارنتها مع قاعدة البيانات
+        const dateString = String(today.getDate()).padStart(2, '0') + "-" + String(today.getMonth() + 1).padStart(2, '0');
+        
+        // البحث عن اليوم في قاعدة البيانات
+        const found = imsakiyaData.find(d => d.date === dateString);
+        
+        if (found) {
+            currentDayData = found;
+        } else {
+            // إذا لم نكن في رمضان (أو التاريخ غير موجود)، نعرض اليوم الأول كـ "نموذج"
+            currentDayData = imsakiyaData[0]; 
+        }
+    }
+
+    // 2. عرض شاشة "اليوم"
+    function renderTodayView() {
+        if (!currentDayData) return;
+
+        // تحديث النصوص العلوية
+        document.getElementById('topDateStr').innerText = `${currentDayData.d} رمضان | ${currentDayData.day}`;
+        
+        // مصفوفة الصلوات لسهولة التكرار
+        const prayers = [
+            { key: 'f', name: 'الفجر', icon: 'fa-cloud-moon' },
+            { key: 's', name: 'الشروق', icon: 'fa-sun' },
+            { key: 'z', name: 'الظهر', icon: 'fa-sun' },
+            { key: 'a', name: 'العصر', icon: 'fa-cloud-sun' },
+            { key: 'm', name: 'المغرب', icon: 'fa-moon' },
+            { key: 'i', name: 'العشاء', icon: 'fa-star' }
+        ];
+
+        const container = document.getElementById('todayPrayersContainer');
+        container.innerHTML = ''; // مسح المحتوى القديم
+
+        let nextPrayerFound = false;
+
+        prayers.forEach(p => {
+            const time = currentDayData[p.key];
+            const isActive = checkIsNext(time) && !nextPrayerFound;
+            
+            if (isActive) {
+                nextPrayerFound = true; // تحديد الصلاة القادمة فقط
+                document.getElementById('currentStatus').innerText = `القادمة: ${p.name}`;
+            }
+
+            const item = document.createElement('div');
+            item.className = `prayer-item ${isActive ? 'active' : ''}`;
+            item.innerHTML = `
+                <div class="p-info">
+                    <div class="p-icon"><i class="fas ${p.icon}"></i></div>
+                    <span style="margin-right: 15px; font-weight:bold;">${p.name}</span>
+                </div>
+                <div class="p-info">
+                    <span class="p-time">${formatTime(time)}</span>
+                    <span class="p-ampm">${getAmPm(time)}</span>
+                </div>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    // 3. عرض جدول الشهر
+    function renderMonthView() {
+        const tbody = document.getElementById('fullMonthTableBody');
+        const todayStr = currentDayData.date; // للتظليل
+
+        let html = '';
+        imsakiyaData.forEach(day => {
+            const isToday = day.date === todayStr ? 'today-row' : '';
+            html += `
+                <tr class="${isToday}">
+                    <td style="color:var(--primary); font-weight:bold;">${day.d}</td>
+                    <td>
+                        <div style="font-size:0.9em;">${day.day}</div>
+                        <div style="font-size:0.75em; opacity:0.6;">${day.date}</div>
+                    </td>
+                    <td>${day.f}</td>
+                    <td>${day.z}</td>
+                    <td>${day.m}</td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+    }
+
+    // 4. عرض الأسماء الحسنى
+    function renderNamesView() {
+        const grid = document.getElementById('namesGridContainer');
+        grid.innerHTML = names99.map((name, index) => 
+            `<div class="name-box" style="animation-delay: ${index * 0.01}s">${name}</div>`
+        ).join('');
+    }
+
+    // 5. عرض الأدعية
+    function renderDuasView() {
+        const container = document.getElementById('duasContentContainer');
+        container.innerHTML = duasList.map(dua => `
+            <div class="dua-card">
+                <span class="dua-label">${dua.title}</span>
+                <div class="dua-text">${dua.text}</div>
+            </div>
+        `).join('');
+    }
+
+    // 6. منطق العداد التنازلي (القلب النابض)
+    function updateCountdown() {
+        const now = new Date();
+        const prayerTimes = currentDayData;
+        
+        // تحويل وقت المغرب والفجر إلى كائنات Date للمقارنة
+        const maghribTime = getDateFromTime(prayerTimes.m);
+        const fajrTime = getDateFromTime(prayerTimes.f);
+        
+        // إذا فات وقت المغرب، نحسب للفجر القادم (يوم جديد)
+        if (now > maghribTime) {
+            fajrTime.setDate(fajrTime.getDate() + 1); // إضافة يوم
+        }
+
+        // تحديد الهدف: إذا لم يحن المغرب -> المغرب، وإلا -> الفجر
+        let targetDate = (now < maghribTime) ? maghribTime : fajrTime;
+        let label = (now < maghribTime) ? "باقي للإفطار" : "باقي للإمساك";
+
+        // حساب الفرق
+        const diff = targetDate - now;
+        
+        // تحويل الفرق إلى ساعات ودقائق وثواني
+        const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+        // العرض
+        document.getElementById('mainCountdown').innerText = 
+            `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        document.getElementById('timerLabel').innerText = label;
+
+        // تحديث الدائرة المحيطة (شكل جمالي)
+        const totalSecondsInDay = 24 * 60 * 60;
+        const currentSeconds = (h * 3600) + (m * 60) + s;
+        const percentage = currentSeconds / (14 * 3600); // افتراض 14 ساعة صيام تقريباً
+        const circle = document.querySelector('.progress-ring__circle');
+        const radius = circle.r.baseVal.value;
+        const circumference = radius * 2 * Math.PI;
+        circle.style.strokeDasharray = `${circumference} ${circumference}`;
+        circle.style.strokeDashoffset = circumference - (percentage * circumference);
+    }
+
+    // 7. التنقل بين التبويبات
+    window.changeView = function(viewId, btn) {
+        // إخفاء الكل
+        document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+        
+        // إظهار المطلوب
+        document.getElementById(viewId).classList.add('active');
+        btn.classList.add('active');
+
+        // هزاز (Haptic Feedback)
+        if (window.Telegram && Telegram.WebApp.HapticFeedback) {
+            Telegram.WebApp.HapticFeedback.impactOccurred('light');
+        }
+    };
+
+    // --- دوال مساعدة ---
+
+    // تحويل النص "05:23" إلى كائن تاريخ
+    function getDateFromTime(timeStr) {
+        const now = new Date();
+        const [hours, minutes] = timeStr.split(':').map(Number);
+        const date = new Date(now);
+        date.setHours(hours, minutes, 0, 0);
+        return date;
+    }
+
+    // مقارنة بسيطة لتحديد الصلاة القادمة
+    function checkIsNext(timeStr) {
+        const now = new Date();
+        const target = getDateFromTime(timeStr);
+        // نعطي هامش ساعة للعرض (تظل نشطة لمدة ساعة)
+        return target > now || (now - target < 60 * 60 * 1000 && now - target > 0);
+    }
+
+    // تنسيق الوقت (اختياري، حالياً يعرض كما هو)
+    function formatTime(time) {
+        // يمكنك تحويله لنظام 12 ساعة هنا إذا أردت
+        return time; 
+    }
+
+    function getAmPm(time) {
+        const h = parseInt(time.split(':')[0]);
+        return h >= 12 ? 'م' : 'ص';
+    }
+
+</script>
+</body>
+</html>
